@@ -93,6 +93,7 @@ const token = jwt.sign(
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    const cleanEmail = email.trim().toLowerCase();
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required.' });
@@ -101,7 +102,7 @@ router.post('/login', async (req, res) => {
     // Find user by email
     const [users] = await db.query(
       'SELECT * FROM users WHERE email = ?',
-      [email]
+      [cleanEmail]
     );
 
     // If no user found with that email
