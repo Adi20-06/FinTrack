@@ -52,17 +52,30 @@ const Goals = () => {
 
   // ── CREATE ──────────────────────────────────────────
   const handleCreate = async (e) => {
-    e.preventDefault();
-    try {
-      await api.post('/goals', form);
-      toast.success('Goal created! 🎯');
-      setShowForm(false);
-      setForm({ name:'', target_amount:'', deadline:'', icon:'🎯' });
-      fetchGoals();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to create goal.');
+  e.preventDefault();
+
+  if (form.deadline) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selectedDate = new Date(`${form.deadline}T00:00:00`);
+
+    if (selectedDate < today) {
+      toast.error('Invalid date! Deadline cannot be before today.');
+      return;
     }
-  };
+  }
+
+  try {
+    await api.post('/goals', form);
+    toast.success('Goal created! 🎯');
+    setShowForm(false);
+    setForm({ name: '', target_amount: '', deadline: '', icon: '🎯' });
+    fetchGoals();
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Failed to create goal.');
+  }
+};
 
   // ── CONTRIBUTE ───────────────────────────────────────
   const handleContribute = async (e) => {
@@ -199,8 +212,12 @@ const Goals = () => {
               </div>
               <div className="form-group">
                 <label>Deadline (optional)</label>
-                <input type="date" value={form.deadline}
-                  onChange={e => setForm({...form, deadline: e.target.value})}/>
+                <input
+  type="date"
+  min={new Date().toLocaleDateString('en-CA')}
+  value={form.deadline}
+  onChange={e => setForm({...form, deadline: e.target.value})}
+/>
               </div>
             </div>
             <div className="form-actions" style={{marginTop:'16px'}}>
