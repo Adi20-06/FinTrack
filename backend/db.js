@@ -18,7 +18,11 @@ const pool = mysql.createPool({
 const promisePool = pool.promise();
 
 promisePool.query('SELECT 1')
-  .then(() => console.log('✅ TiDB connected successfully!'))
-  .catch(err => console.error('❌ Database connection failed:', err.message));
+  .then(() => {
+    console.log('TiDB connected successfully!');
+  })
+  .catch(err => {
+    console.error('Database connection failed:', err.message);
+  });
 
 module.exports = promisePool;
