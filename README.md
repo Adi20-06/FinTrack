@@ -368,34 +368,6 @@ Database credentials are securely configured through Render environment variable
 
 ---
 
-## 📸 Screenshots
-
-### 🏠 Dashboard
-
-Add your dashboard screenshot here.
-
-![FinTrack Dashboard](screenshots/dashboard.png)
-
-### 💸 Transactions
-
-Add your transaction page screenshot here.
-
-![Transactions](screenshots/transactions.png)
-
-### 🎯 Financial Goals
-
-Add your goals screenshot here.
-
-![Financial Goals](screenshots/goals.png)
-
-### 📊 Analytics
-
-Add your analytics screenshot here.
-
-![Analytics](screenshots/analytics.png)
-
----
-
 ## 🎯 What FinTrack Helps You Achieve
 
 FinTrack is designed to help users:
