@@ -93,11 +93,23 @@ const token = jwt.sign(
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const cleanEmail = email.trim().toLowerCase();
 
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required.' });
-    }
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string'
+    ) {
+    return res.status(400).json({
+    message: 'Invalid input.'
+  });
+}
+
+if (!email.trim() || !password) {
+  return res.status(400).json({
+    message: 'Email and password are required.'
+  });
+}
+
+const cleanEmail = email.trim().toLowerCase();
 
     // Find user by email
     const [users] = await db.query(
