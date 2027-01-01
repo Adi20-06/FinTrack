@@ -62,16 +62,67 @@ router.post('/', protect, async (req, res) => {
     const { account_id, category_id, type, amount, description, date, notes } = req.body;
 
     // Validate required fields
-    if (!account_id || !type || !amount || !date) {
-      return res.status(400).json({ message: 'account_id, type, amount, and date are required.' });
-    }
+    // Validate required fields
+if (!account_id || !type || amount === undefined || amount === null || !date) {
+  return res.status(400).json({
+    message: 'account_id, type, amount, and date are required.'
+  });
+}
+
+// Validate account ID
+const accountId = Number(account_id);
+
+if (!Number.isSafeInteger(accountId) || accountId <= 0) {
+  return res.status(400).json({
+    message: 'Invalid account ID.'
+  });
+}
+
+// Validate transaction type
+if (!['income', 'expense'].includes(type)) {
+  return res.status(400).json({
+    message: 'Transaction type must be income or expense.'
+  });
+}
+
+// Validate amount
+const transactionAmount = Number(amount);
+
+if (!Number.isFinite(transactionAmount) || transactionAmount <= 0) {
+  return res.status(400).json({
+    message: 'Amount must be a positive number.'
+  });
+}
+
+// Validate date format and actual calendar date
+const parsedDate = new Date(`${date}T00:00:00Z`);
+
+if (
+  typeof date !== 'string' ||
+  !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+  Number.isNaN(parsedDate.getTime()) ||
+  parsedDate.toISOString().slice(0, 10) !== date
+) {
+  return res.status(400).json({
+    message: 'Please provide a valid date in YYYY-MM-DD format.'
+  });
+}
 
     // Insert the transaction
     const [result] = await db.query(
       `INSERT INTO transactions 
        (user_id, account_id, category_id, type, amount, description, date, notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [userId, account_id, category_id || null, type, amount, description || '', date, notes || '']
+      [
+  userId,
+  accountId,
+  category_id || null,
+  type,
+  transactionAmount,
+  description || '',
+  date,
+  notes || ''
+]
     );
 
     // Update the account balance automatically
