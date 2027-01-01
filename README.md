@@ -1,15 +1,10 @@
 # 💰 FinTrack
 
-### **Take control of your money. Understand your spending. Build better financial habits.**
+Take control of your money. Understand your spending. Build better financial habits.
 
-<p align="center">
+FinTrack is a modern personal finance management application designed to make tracking income, expenses, budgets, and financial habits simple, visual, and intuitive.
 
-**FinTrack** is a modern personal finance management application designed to make tracking income, expenses, budgets, and financial habits simple, visual, and intuitive.
-
-<br><br>
 📦 **Repository:** https://github.com/Adi20-06/FinTrack
-
-</p>
 
 ---
 
@@ -17,180 +12,158 @@
 
 Managing money shouldn't mean fighting with spreadsheets.
 
-**FinTrack** brings your financial information into one clean dashboard so you can quickly answer:
+FinTrack brings your financial information into one clean dashboard so you can quickly answer:
 
-> 💸 Where is my money going?
-> 📊 How much am I spending?
-> 🎯 Am I staying within my budget?
-> 💰 How much am I saving?
+💸 Where is my money going?  
+📊 How much am I spending?  
+🎯 Am I staying within my budget?  
+💰 How much am I saving?
 
-Instead of simply recording transactions, FinTrack helps turn financial data into **useful insights and better financial decisions**.
+Instead of simply recording transactions, FinTrack helps turn financial data into useful insights and better financial decisions.
 
 ---
 
-# 🚀 Features
+## 🚀 Features
 
-## 💳 1. Expense & Income Tracking
+### 💳 1. Expense & Income Tracking
 
 Record your income and expenses and keep your financial transactions organized in one place.
 
-* Add income
-* Add expenses
-* Track transaction amounts
-* Record transaction details
-* Maintain financial history
+- Add income
+- Add expenses
+- Track transaction amounts
+- Record transaction details
+- Maintain financial history
 
----
-
-## 🎯 2. Financial Goals
+### 🎯 2. Financial Goals
 
 Set personal financial goals and track your progress toward achieving them.
 
-Examples:
+**Examples:**
 
-* 💰 Save ₹50,000
-* 💻 Buy a new laptop
-* ✈️ Plan a vacation
-* 🎓 Save for education
-* 🏠 Build an emergency fund
+💰 Save ₹50,000  
+💻 Buy a new laptop  
+✈️ Plan a vacation  
+🎓 Save for education  
+🏠 Build an emergency fund
 
-FinTrack helps transform financial intentions into **measurable goals**.
+FinTrack helps transform financial intentions into measurable goals.
 
-### Goal Tracking
+**Goal Tracking**
 
-```text
 Goal: New Laptop
 
-Target Amount     ₹80,000
-Saved             ₹52,000
-Remaining         ₹28,000
+| Target Amount | ₹80,000 |
+|---|---:|
+| Saved | ₹52,000 |
+| Remaining | ₹28,000 |
+| Progress | 65% |
 
-Progress          █████████████░░░ 65%
-```
-
----
-
-## 📊 3. Financial Dashboard
+### 📊 3. Financial Dashboard
 
 Get a quick overview of your financial activity from a centralized dashboard.
 
 The dashboard can provide insights such as:
 
-* 💰 Total income
-* 💸 Total expenses
-* 🏦 Current balance
-* 🎯 Goal progress
-* 📈 Spending trends
-* 🗂️ Expense categories
+- 💰 Total income
+- 💸 Total expenses
+- 🏦 Current balance
+- 🎯 Goal progress
+- 📈 Spending trends
+- 🗂️ Expense categories
 
 Everything important is available at a glance.
 
----
-
-## 🗂️ 4. Categorized Transactions
+### 🗂️ 4. Categorized Transactions
 
 Organize expenses into meaningful categories to understand where your money is going.
 
-Examples:
+**Examples:**
 
-```text
-🍔 Food
-🚗 Transportation
-🛍️ Shopping
-🏠 Bills
-🎮 Entertainment
-📚 Education
-💊 Health
+🍔 Food  
+🚗 Transportation  
+🛍️ Shopping  
+🏠 Bills  
+🎮 Entertainment  
+📚 Education  
+💊 Health  
 📦 Others
-```
 
 Categorization makes spending patterns easier to understand.
 
----
-
-## 📈 5. Spending Analytics
+### 📈 5. Spending Analytics
 
 Turn transaction data into meaningful financial insights.
 
-Analyze:
+**Analyze:**
 
-* Monthly spending
-* Category-wise expenses
-* Income vs expenses
-* Spending patterns
-* Savings progress
+- Monthly spending
+- Category-wise expenses
+- Income vs expenses
+- Spending patterns
+- Savings progress
 
 Visual representations make complex financial information easier to understand.
 
----
-
-## 🎯 6. Budget Management
+### 🎯 6. Budget Management
 
 Create spending limits and monitor your expenses against your planned budget.
 
-For example:
+**For example:**
 
-```text
-Monthly Budget       ₹20,000
-
-Food                 ₹4,500
-Transport            ₹2,000
-Shopping             ₹3,500
-Entertainment        ₹1,500
-Others               ₹2,000
-
-Total Spent          ₹13,500
-Remaining            ₹6,500
-```
+| Category | Amount |
+|---|---:|
+| Monthly Budget | ₹20,000 |
+| Food | ₹4,500 |
+| Transport | ₹2,000 |
+| Shopping | ₹3,500 |
+| Entertainment | ₹1,500 |
+| Others | ₹2,000 |
+| Total Spent | ₹13,500 |
+| Remaining | ₹6,500 |
 
 This helps users stay within their financial limits.
 
----
-
-## 🔎 7. Easy Transaction Management
+### 🔎 7. Easy Transaction Management
 
 Manage financial records efficiently.
 
 Users can:
 
-* Add transactions
-* View transactions
-* Search transactions
-* Filter transactions
-* Update records
-* Delete records
+- Add transactions
+- View transactions
+- Search transactions
+- Filter transactions
+- Update records
+- Delete records
 
----
-
-## 📱 8. Responsive Interface
+### 📱 8. Responsive Interface
 
 Designed to provide a smooth experience across different screen sizes.
 
 Whether you're using:
 
-* 💻 Desktop
-* 📱 Mobile
-* 🖥️ Tablet
+💻 Desktop  
+📱 Mobile  
+🖥️ Tablet
 
 FinTrack aims to keep the experience simple and accessible.
 
----
-
-## 🧠 9. Better Financial Awareness
+### 🧠 9. Better Financial Awareness
 
 FinTrack isn't only about recording numbers.
 
 It helps users understand:
 
-**Where money comes from → Where money goes → How money can be managed better**
+Where money comes from → Where money goes → How money can be managed better
 
-The ultimate goal is to encourage **better financial habits and smarter decisions**.
+The ultimate goal is to encourage better financial habits and smarter decisions.
 
 ---
 
-# 🧠 The Idea Behind FinTrack
+## 🧠 The Idea Behind FinTrack
 
-Most people know **how much they earn**, but don't always know **where their money goes**.
+Most people know how much they earn, but don't always know where their money goes.
 
 FinTrack follows a simple flow:
 
@@ -207,7 +180,7 @@ FinTrack follows a simple flow:
              ┌────────┴─────────┐
              ▼                  ▼
       ┌─────────────┐    ┌─────────────┐
-      │  💸 Expenses │    │  💰 Savings │
+      │ 💸 Expenses │    │ 💰 Savings  │
       └──────┬──────┘    └──────┬──────┘
              │                  │
              └────────┬─────────┘
@@ -224,30 +197,27 @@ FinTrack follows a simple flow:
              └──────────────────┘
 ```
 
-### The FinTrack Philosophy
+**The FinTrack Philosophy**
 
-**Track → Understand → Plan → Improve → Achieve**
+Track → Understand → Plan → Improve → Achieve
 
 ---
 
-# 🛠️ Tech Stack
-
-
-
-# 🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |---|---|
 | 🎨 Frontend | React.js |
 | ⚙️ Backend | Node.js + Express.js |
-| 🗄️ Database | MySql |
+| 🗄️ Database | MySQL (TiDB Cloud) |
 | 📊 Charts | Chart.js |
 | 🔐 Authentication | JWT |
-
+| 🌐 Frontend Hosting | Vercel |
+| ☁️ Backend Hosting | Render |
 
 ---
 
-# 🏗️ Project Structure
+## 🏗️ Project Structure
 
 ```text
 FinTrack/
@@ -268,137 +238,202 @@ FinTrack/
 └── 📄 ...
 ```
 
-> The structure above is illustrative. Replace it with the actual structure of the repository.
+The structure above is illustrative. Refer to the actual repository for the complete project structure.
 
 ---
 
-# ⚡ Getting Started
+## ⚡ Getting Started
 
-## 1️⃣ Clone the Repository
+### 1️⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/Adi20-06/FinTrack.git
 cd FinTrack
 ```
 
----
+### 2️⃣ Install Dependencies
 
-## 2️⃣ Install Dependencies
+Install the frontend and backend dependencies separately:
 
 ```bash
+cd frontend
 npm install
 ```
 
----
-
-## 3️⃣ Configure Environment Variables
-
-Create a `.env` file and add the required configuration:
-
-```env
-# Add your project environment variables here
+```bash
+cd ../backend
+npm install
 ```
 
-Make sure sensitive information such as API keys, database credentials, and secret keys are **never committed to GitHub**.
+### 3️⃣ Configure Environment Variables
 
----
+Create the required `.env` files and configure the environment variables.
 
-## 4️⃣ Start the Application
+**Backend configuration:**
+
+```env
+DB_HOST=your_database_host
+DB_PORT=4000
+DB_USER=your_database_username
+DB_PASSWORD=your_database_password
+DB_NAME=fintrack
+```
+
+**Frontend configuration:**
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Make sure sensitive information such as API keys, database credentials, and secret keys are never committed to GitHub.
+
+### 4️⃣ Start the Application
+
+Start the backend:
 
 ```bash
+cd backend
+npm start
+```
+
+Start the frontend in another terminal:
+
+```bash
+cd frontend
 npm run dev
 ```
 
-The application should then be available at:
-
-```text
-http://localhost:3000
-```
-
-> Update the command and port according to the actual project configuration.
+The frontend should then be available at the local development URL provided by Vite.
 
 ---
 
-# 📸 Screenshots
+## 🚀 Deployment
 
-## 🏠 Dashboard
+FinTrack is deployed using cloud hosting services for the frontend, backend, and database.
 
-*Add your dashboard screenshot here.*
+### 🌐 Live Application
 
-```md
+**Frontend:** [Add your Vercel deployment URL here]
+
+**Backend API:** https://fintrack-1-k61x.onrender.com
+
+### ☁️ Deployment Architecture
+
+| Component | Hosting Platform | Technology |
+|---|---|---|
+| 🎨 Frontend | Vercel | React + Vite |
+| ⚙️ Backend | Render | Node.js + Express.js |
+| 🗄️ Database | TiDB Cloud Starter | MySQL-compatible |
+
+### 🎨 Frontend Deployment (Vercel)
+
+- Root Directory: `frontend`
+- Framework Preset: Vite
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+**Environment Variable:**
+
+```env
+VITE_API_URL=https://fintrack-1-k61x.onrender.com/api
+```
+
+### ⚙️ Backend Deployment (Render)
+
+- Root Directory: `backend`
+- Build Command: `npm install`
+- Start Command: `npm start`
+
+The backend database configuration is managed using environment variables in the Render dashboard.
+
+**Environment Variables:**
+
+```env
+DB_HOST=your_tidb_host
+DB_PORT=4000
+DB_USER=your_tidb_username
+DB_PASSWORD=your_tidb_password
+DB_NAME=fintrack
+```
+
+### 🗄️ Database Deployment (TiDB Cloud)
+
+FinTrack uses TiDB Cloud Starter with MySQL compatibility for cloud database hosting.
+
+- Database Name: `fintrack`
+- Connection: Secure cloud connection
+- SSL: Enabled
+
+Database credentials are securely configured through Render environment variables and are not stored in the GitHub repository.
+
+---
+
+## 📸 Screenshots
+
+### 🏠 Dashboard
+
+Add your dashboard screenshot here.
+
 ![FinTrack Dashboard](screenshots/dashboard.png)
-```
 
----
+### 💸 Transactions
 
-## 💸 Transactions
+Add your transaction page screenshot here.
 
-*Add your transaction page screenshot here.*
-
-```md
 ![Transactions](screenshots/transactions.png)
-```
 
----
+### 🎯 Financial Goals
 
-## 🎯 Financial Goals
+Add your goals screenshot here.
 
-*Add your goals screenshot here.*
-
-```md
 ![Financial Goals](screenshots/goals.png)
-```
 
----
+### 📊 Analytics
 
-## 📊 Analytics
+Add your analytics screenshot here.
 
-*Add your analytics screenshot here.*
-
-```md
 ![Analytics](screenshots/analytics.png)
-```
 
 ---
 
-# 🎯 What FinTrack Helps You Achieve
+## 🎯 What FinTrack Helps You Achieve
 
 FinTrack is designed to help users:
 
-* 💰 **Track** their income and expenses
-* 📊 **Understand** their spending habits
-* 🎯 **Set** realistic financial goals
-* 📈 **Monitor** financial progress
-* 💸 **Control** unnecessary spending
-* 🏦 **Improve** saving habits
-* 🧠 **Make** better financial decisions
+💰 Track their income and expenses  
+📊 Understand their spending habits  
+🎯 Set realistic financial goals  
+📈 Monitor financial progress  
+💸 Control unnecessary spending  
+🏦 Improve saving habits  
+🧠 Make better financial decisions
 
-### The ultimate goal:
+**The ultimate goal:**
 
-> **Don't just track your money. Make your money work smarter for you.**
+Don't just track your money. Make your money work smarter for you.
 
 ---
 
-# 🔮 Future Improvements
+## 🔮 Future Improvements
 
 Some exciting improvements that can be added:
 
-* [ ] 🤖 AI-powered spending insights
-* [ ] 📱 Dedicated mobile application
-* [ ] 🔔 Budget alerts & notifications
-* [ ] 📄 Automatic bank statement import
-* [ ] 💡 Personalized saving recommendations
-* [ ] 📊 Advanced financial reports
-* [ ] ☁️ Cloud synchronization
-* [ ] 🔐 Enhanced authentication & security
-* [ ] 🌍 Multi-currency support
-* [ ] 📅 Recurring transaction support
-* [ ] 🎯 Advanced goal planning
-* [ ] 📈 Investment tracking
+🤖 AI-powered spending insights  
+📱 Dedicated mobile application  
+🔔 Budget alerts & notifications  
+📄 Automatic bank statement import  
+💡 Personalized saving recommendations  
+📊 Advanced financial reports  
+☁️ Cloud synchronization  
+🔐 Enhanced authentication & security  
+🌍 Multi-currency support  
+📅 Recurring transaction support  
+🎯 Advanced goal planning  
+📈 Investment tracking
 
 ---
 
-# 🤝 Contributing
+## 🤝 Contributing
 
 Contributions are welcome!
 
@@ -428,52 +463,48 @@ git push origin feature/YourFeature
 
 ---
 
-# 🐛 Issues & Suggestions
+## 🐛 Issues & Suggestions
 
 Found a bug or have an idea?
 
-Feel free to open an **Issue** in the repository and describe:
+Feel free to open an Issue in the repository and describe:
 
-* 🐛 The problem
-* 🔁 Steps to reproduce it
-* 💡 Suggested improvement
-* 📸 Screenshots, if applicable
+🐛 The problem  
+🔁 Steps to reproduce it  
+💡 Suggested improvement  
+📸 Screenshots, if applicable
 
 Your feedback can help make FinTrack better.
 
 ---
 
-# 👨‍💻 Author
+## 👨‍💻 Author
 
-## **Adi**
+**Adi**
 
 🎓 Information Science Engineering
 
-🔗 GitHub: **[@Adi20-06](https://github.com/Adi20-06)**
+🔗 GitHub: [@Adi20-06](https://github.com/Adi20-06)
 
 ---
 
-# ⭐ Support FinTrack
+## ⭐ Support FinTrack
 
-If you find **FinTrack** useful or interesting:
+If you find FinTrack useful or interesting:
 
-⭐ **Star the repository**
-🍴 **Fork the project**
-🐛 **Report issues**
-💡 **Suggest improvements**
+⭐ Star the repository  
+🍴 Fork the project  
+🐛 Report issues  
+💡 Suggest improvements
 
 Every star and contribution helps! ❤️
 
 ---
 
-<div align="center">
-
 # 💰 FinTrack
 
-### **Your money. Your goals. Your decisions.**
+Your money. Your goals. Your decisions.
 
-**Track it. Plan it. Achieve it. 🚀**
+Track it. Plan it. Achieve it. 🚀
 
-Made with ❤️ and code.
-
-</div>
+**Made with ❤️ and code.**
