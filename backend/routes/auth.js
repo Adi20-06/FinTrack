@@ -14,11 +14,13 @@ router.post('/register', async (req, res) => {
     console.log('📩 Register request received');
     
     const { name, email, password } = req.body;
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
     if (
-  typeof name !== 'string' ||
-  typeof email !== 'string' ||
-  typeof password !== 'string'
-) {
+       typeof name !== 'string' ||
+       typeof email !== 'string' ||
+       typeof password !== 'string'
+  ) {
   return res.status(400).json({
     message: 'Invalid input.'
   });
