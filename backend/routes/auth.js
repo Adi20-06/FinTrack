@@ -11,7 +11,7 @@ require('dotenv').config();
 // ─────────────────────────────────────────────
 router.post('/register', async (req, res) => {
   try {
-    console.log('📩 Register request received:', req.body);
+    console.log('📩 Register request received');
     
     const { name, email, password } = req.body;
 
