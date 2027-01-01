@@ -51,7 +51,7 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     console.log('🔍 Checking if email exists...');
     const [existing] = await db.query(
       'SELECT id FROM users WHERE email = ?',
-      [email]
+      [cleanEmail]
     );
 
     if (existing.length > 0) {
@@ -64,7 +64,7 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     console.log('💾 Inserting user into database...');
     const [result] = await db.query(
       'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
-      [name, email, hashedPassword]
+      [cleanName, cleanEmail, hashedPassword]
     );
 
     console.log('🎟️ Creating token...');
@@ -78,7 +78,7 @@ const token = jwt.sign(
     res.status(201).json({
       message: 'Registration successful!',
       token,
-      user: { id: result.insertId, name, email }
+      user: { id: result.insertId, name: cleanName, email: cleanEmail }
     });
 
   } catch (error) {
