@@ -16,6 +16,16 @@ router.post('/register', async (req, res) => {
     const { name, email, password } = req.body;
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
+    if (cleanName.length < 2 || cleanName.length > 100) {
+  return res.status(400).json({
+    message: 'Name must be between 2 and 100 characters.'
+  });
+}
+    if (cleanEmail.length > 255) {
+  return res.status(400).json({
+    message: 'Email address is too long.'
+  });
+}
     if (
        typeof name !== 'string' ||
        typeof email !== 'string' ||
@@ -32,9 +42,12 @@ if (name.trim().length < 2 || name.trim().length > 100) {
   });
 }
 
-if (password.length < 8 || password.length > 72) {
+if (
+  password.length < 8 ||
+  Buffer.byteLength(password, 'utf8') > 72
+) {
   return res.status(400).json({
-    message: 'Password must be between 8 and 72 characters.'
+    message: 'Password must be at least 8 characters and no more than 72 bytes.'
   });
 }
 
@@ -109,7 +122,25 @@ if (!email.trim() || !password) {
   });
 }
 
+if (Buffer.byteLength(password, 'utf8') > 72) {
+  return res.status(400).json({
+    message: 'Password is too long.'
+  });
+}
+
 const cleanEmail = email.trim().toLowerCase();
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+  return res.status(400).json({
+    message: 'Please enter a valid email address.'
+  });
+}
+
+if (cleanEmail.length > 255) {
+  return res.status(400).json({
+    message: 'Email address is too long.'
+  });
+}
 
     // Find user by email
     const [users] = await db.query(
