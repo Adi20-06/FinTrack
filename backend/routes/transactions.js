@@ -1,49 +1,102 @@
-const express  = require('express');
-const router   = express.Router();
-const db       = require('../db');
-const protect  = require('../middleware/auth');  // Our security guard
 
-// All routes here are PROTECTED — user must be logged in
-// We apply the "protect" middleware to all routes in this file
+const express = require('express');
+const router = express.Router();
+const db = require('../db');
+const protect = require('../middleware/auth');
+
+// All routes require authentication
+router.use(protect);
+
+// ─────────────────────────────────────────────
+// Helper: Validate YYYY-MM-DD dates
+// ─────────────────────────────────────────────
+const isValidDate = (date) => {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+
+  const parsed = new Date(`${date}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === date
+  );
+};
 
 // ─────────────────────────────────────────────
 // ROUTE 1: GET /api/transactions
-// Get all transactions for the logged-in user
+// Get logged-in user's transactions
 // ─────────────────────────────────────────────
-router.get('/', protect, async (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    // req.user.id = the user's ID from the JWT token (set by our middleware)
     const userId = req.user.id;
+    const { month, year, type, category_id, limit = '50' } = req.query;
 
-    // Optional filters from query string
-    // e.g. /api/transactions?month=4&year=2026&type=expense
-    const { month, year, type, category_id, limit = 50 } = req.query;
+    const parsedLimit = Number(limit);
 
-    // Build the query dynamically based on what filters were sent
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+      return res.status(400).json({
+        message: 'Limit must be between 1 and 100.'
+      });
+    }
+
     let query = `
-      SELECT 
+      SELECT
         t.id, t.type, t.amount, t.description, t.date, t.notes,
-        c.name AS category_name, c.icon AS category_icon, c.color AS category_color,
+        c.name AS category_name,
+        c.icon AS category_icon,
+        c.color AS category_color,
         a.name AS account_name
       FROM transactions t
       LEFT JOIN categories c ON t.category_id = c.id
       LEFT JOIN accounts a ON t.account_id = a.id
       WHERE t.user_id = ?
     `;
-    // "?" is a parameter placeholder. We collect values in this array:
+
     const params = [userId];
 
-    // Add optional filters only if they were provided
-    if (month) { query += ' AND MONTH(t.date) = ?'; params.push(month); }
-    if (year)  { query += ' AND YEAR(t.date) = ?';  params.push(year);  }
-    if (type)  { query += ' AND t.type = ?';         params.push(type);  }
-    if (category_id) { query += ' AND t.category_id = ?'; params.push(category_id); }
+    if (month !== undefined) {
+      const m = Number(month);
+      if (!Number.isInteger(m) || m < 1 || m > 12) {
+        return res.status(400).json({ message: 'Invalid month.' });
+      }
+      query += ' AND MONTH(t.date) = ?';
+      params.push(m);
+    }
 
-    // Order newest first, limit results
-    query += ' ORDER BY t.date DESC LIMIT ?';
-    params.push(parseInt(limit));
+    if (year !== undefined) {
+      const y = Number(year);
+      if (!Number.isInteger(y) || y < 2000 || y > 2100) {
+        return res.status(400).json({ message: 'Invalid year.' });
+      }
+      query += ' AND YEAR(t.date) = ?';
+      params.push(y);
+    }
+
+    if (type !== undefined) {
+      if (!['income', 'expense'].includes(type)) {
+        return res.status(400).json({ message: 'Invalid transaction type.' });
+      }
+      query += ' AND t.type = ?';
+      params.push(type);
+    }
+
+    if (category_id !== undefined) {
+      const categoryId = Number(category_id);
+
+      if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+        return res.status(400).json({ message: 'Invalid category ID.' });
+      }
+
+      query += ' AND t.category_id = ?';
+      params.push(categoryId);
+    }
+
+    query += ' ORDER BY t.date DESC, t.id DESC LIMIT ?';
+    params.push(parsedLimit);
 
     const [transactions] = await db.query(query, params);
+
     res.json(transactions);
 
   } catch (error) {
@@ -54,182 +107,323 @@ router.get('/', protect, async (req, res) => {
 
 // ─────────────────────────────────────────────
 // ROUTE 2: POST /api/transactions
-// Add a new transaction
+// Create transaction and update account balance
 // ─────────────────────────────────────────────
-router.post('/', protect, async (req, res) => {
+router.post('/', async (req, res) => {
+  let connection;
+
   try {
     const userId = req.user.id;
-    const { account_id, category_id, type, amount, description, date, notes } = req.body;
 
-    // Validate required fields
-    // Validate required fields
-if (!account_id || !type || amount === undefined || amount === null || !date) {
-  return res.status(400).json({
-    message: 'account_id, type, amount, and date are required.'
-  });
-}
+    const {
+      account_id,
+      category_id,
+      type,
+      amount,
+      description,
+      date,
+      notes
+    } = req.body;
 
-// Validate account ID
-const accountId = Number(account_id);
+    // Required fields
+    if (
+      account_id === undefined ||
+      account_id === null ||
+      type === undefined ||
+      amount === undefined ||
+      amount === null ||
+      !date
+    ) {
+      return res.status(400).json({
+        message: 'account_id, type, amount, and date are required.'
+      });
+    }
 
-if (!Number.isSafeInteger(accountId) || accountId <= 0) {
-  return res.status(400).json({
-    message: 'Invalid account ID.'
-  });
-}
+    // Account ID validation
+    const accountId = Number(account_id);
 
-// Validate transaction type
-if (!['income', 'expense'].includes(type)) {
-  return res.status(400).json({
-    message: 'Transaction type must be income or expense.'
-  });
-}
+    if (!Number.isSafeInteger(accountId) || accountId <= 0) {
+      return res.status(400).json({ message: 'Invalid account ID.' });
+    }
 
-// Validate amount
-const transactionAmount = Number(amount);
+    // Transaction type validation
+    if (!['income', 'expense'].includes(type)) {
+      return res.status(400).json({
+        message: 'Transaction type must be income or expense.'
+      });
+    }
 
-if (!Number.isFinite(transactionAmount) || transactionAmount <= 0) {
-  return res.status(400).json({
-    message: 'Amount must be a positive number.'
-  });
-}
+    // Amount validation
+    const transactionAmount = Number(amount);
 
-// Validate date format and actual calendar date
-const parsedDate = new Date(`${date}T00:00:00Z`);
+    if (
+      !Number.isFinite(transactionAmount) ||
+      transactionAmount <= 0 ||
+      !/^\d+(\.\d{1,2})?$/.test(String(amount))
+    ) {
+      return res.status(400).json({
+        message: 'Amount must be positive and have at most 2 decimal places.'
+      });
+    }
 
-if (
-  typeof date !== 'string' ||
-  !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-  Number.isNaN(parsedDate.getTime()) ||
-  parsedDate.toISOString().slice(0, 10) !== date
-) {
-  return res.status(400).json({
-    message: 'Please provide a valid date in YYYY-MM-DD format.'
-  });
-}
+    // Date validation
+    if (!isValidDate(date)) {
+      return res.status(400).json({
+        message: 'Please provide a valid date in YYYY-MM-DD format.'
+      });
+    }
 
-// Verify that the account belongs to the logged-in user
-const [accounts] = await db.query(
-  'SELECT id FROM accounts WHERE id = ? AND user_id = ?',
-  [accountId, userId]
-);
+    // Description and notes validation
+    if (
+      description !== undefined &&
+      (typeof description !== 'string' || description.length > 255)
+    ) {
+      return res.status(400).json({ message: 'Invalid description.' });
+    }
 
-if (accounts.length === 0) {
-  return res.status(403).json({
-    message: 'You are not authorized to use this account.'
-  });
-}
+    if (
+      notes !== undefined &&
+      typeof notes !== 'string'
+    ) {
+      return res.status(400).json({ message: 'Invalid notes.' });
+    }
 
-    // Insert the transaction
-    const [result] = await db.query(
-      `INSERT INTO transactions 
+    if (notes && notes.length > 5000) {
+      return res.status(400).json({ message: 'Notes are too long.' });
+    }
+
+    // Category validation
+    let categoryId = null;
+
+    if (category_id !== undefined && category_id !== null && category_id !== '') {
+      categoryId = Number(category_id);
+
+      if (!Number.isSafeInteger(categoryId) || categoryId <= 0) {
+        return res.status(400).json({ message: 'Invalid category ID.' });
+      }
+
+      const [categories] = await db.query(
+        'SELECT id FROM categories WHERE id = ?',
+        [categoryId]
+      );
+
+      if (categories.length === 0) {
+        return res.status(400).json({ message: 'Category not found.' });
+      }
+    }
+
+    // Get database connection
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+
+    // Verify account ownership and lock account row
+    const [accounts] = await connection.query(
+      'SELECT id FROM accounts WHERE id = ? AND user_id = ? FOR UPDATE',
+      [accountId, userId]
+    );
+
+    if (accounts.length === 0) {
+      await connection.rollback();
+
+      return res.status(403).json({
+        message: 'You are not authorized to use this account.'
+      });
+    }
+
+    // Insert transaction
+    const [result] = await connection.query(
+      `INSERT INTO transactions
        (user_id, account_id, category_id, type, amount, description, date, notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-  userId,
-  accountId,
-  category_id || null,
-  type,
-  transactionAmount,
-  description || '',
-  date,
-  notes || ''
-]
+        userId,
+        accountId,
+        categoryId,
+        type,
+        transactionAmount,
+        description || '',
+        date,
+        notes || ''
+      ]
     );
 
-    // Update the account balance automatically
-    // If income → add to balance. If expense → subtract from balance.
-    const balanceChange = type === 'income' ? amount : -amount;
-    await db.query(
+    // Update account balance
+    const balanceChange =
+      type === 'income' ? transactionAmount : -transactionAmount;
+
+    const [updateResult] = await connection.query(
       'UPDATE accounts SET balance = balance + ? WHERE id = ? AND user_id = ?',
-      [balanceChange, account_id, userId]
+      [balanceChange, accountId, userId]
     );
 
-    res.status(201).json({ message: 'Transaction added!', id: result.insertId });
+    if (updateResult.affectedRows !== 1) {
+      throw new Error('Account balance update failed.');
+    }
+
+    await connection.commit();
+
+    res.status(201).json({
+      message: 'Transaction added!',
+      id: result.insertId
+    });
 
   } catch (error) {
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Transaction rollback error:', rollbackError.message);
+      }
+    }
+
     console.error('Add transaction error:', error);
     res.status(500).json({ message: 'Server error.' });
+
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
 // ─────────────────────────────────────────────
 // ROUTE 3: DELETE /api/transactions/:id
-// Delete a transaction by its ID
+// Delete transaction and reverse balance
 // ─────────────────────────────────────────────
-router.delete('/:id', protect, async (req, res) => {
+router.delete('/:id', async (req, res) => {
+  let connection;
+
   try {
     const userId = req.user.id;
-    const txId   = req.params.id;  // req.params = values from the URL (the :id part)
+    const txId = Number(req.params.id);
 
-    // First fetch the transaction to reverse the balance change
-    const [rows] = await db.query(
-      'SELECT * FROM transactions WHERE id = ? AND user_id = ?',
+    if (!Number.isSafeInteger(txId) || txId <= 0) {
+      return res.status(400).json({ message: 'Invalid transaction ID.' });
+    }
+
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+
+    // Lock and fetch user's transaction
+    const [rows] = await connection.query(
+      'SELECT * FROM transactions WHERE id = ? AND user_id = ? FOR UPDATE',
       [txId, userId]
     );
 
     if (rows.length === 0) {
-      return res.status(404).json({ message: 'Transaction not found.' });
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: 'Transaction not found.'
+      });
     }
 
     const tx = rows[0];
 
-    // Reverse the balance update
-    const balanceChange = tx.type === 'income' ? -tx.amount : tx.amount;
-    await db.query(
-      'UPDATE accounts SET balance = balance + ? WHERE id = ?',
-      [balanceChange, tx.account_id]
+    // Lock account and verify ownership
+    const [accounts] = await connection.query(
+      'SELECT id FROM accounts WHERE id = ? AND user_id = ? FOR UPDATE',
+      [tx.account_id, userId]
     );
 
-    // Now delete the transaction
-    await db.query('DELETE FROM transactions WHERE id = ? AND user_id = ?', [txId, userId]);
+    if (accounts.length === 0) {
+      throw new Error('Transaction account ownership mismatch.');
+    }
+
+    // Reverse original balance change
+    const balanceChange =
+      tx.type === 'income' ? -Number(tx.amount) : Number(tx.amount);
+
+    const [updateResult] = await connection.query(
+      'UPDATE accounts SET balance = balance + ? WHERE id = ? AND user_id = ?',
+      [balanceChange, tx.account_id, userId]
+    );
+
+    if (updateResult.affectedRows !== 1) {
+      throw new Error('Account balance reversal failed.');
+    }
+
+    // Delete transaction
+    const [deleteResult] = await connection.query(
+      'DELETE FROM transactions WHERE id = ? AND user_id = ?',
+      [txId, userId]
+    );
+
+    if (deleteResult.affectedRows !== 1) {
+      throw new Error('Transaction deletion failed.');
+    }
+
+    await connection.commit();
 
     res.json({ message: 'Transaction deleted.' });
 
   } catch (error) {
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Delete rollback error:', rollbackError.message);
+      }
+    }
+
     console.error('Delete transaction error:', error);
     res.status(500).json({ message: 'Server error.' });
+
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
 // ─────────────────────────────────────────────
 // ROUTE 4: GET /api/transactions/summary
-// Get income/expense totals for dashboard cards
+// Get monthly income and expense totals
 // ─────────────────────────────────────────────
-router.get('/summary', protect, async (req, res) => {
+router.get('/summary', async (req, res) => {
   try {
     const userId = req.user.id;
     const { month, year } = req.query;
 
-    // ── QUERY 1 ──────────────────────────────────────────────────────────────
-    // Get total income and total expense for this month
-    // GROUP BY type means we get one row for "income" and one row for "expense"
+    const selectedMonth = month === undefined
+      ? new Date().getMonth() + 1
+      : Number(month);
+
+    const selectedYear = year === undefined
+      ? new Date().getFullYear()
+      : Number(year);
+
+    if (
+      !Number.isInteger(selectedMonth) ||
+      selectedMonth < 1 ||
+      selectedMonth > 12 ||
+      !Number.isInteger(selectedYear) ||
+      selectedYear < 2000 ||
+      selectedYear > 2100
+    ) {
+      return res.status(400).json({ message: 'Invalid month or year.' });
+    }
+
     const [rows] = await db.query(
-      `SELECT 
-        type,
-        SUM(amount) AS total          -- SUM adds up all amounts grouped by type
+      `SELECT type, SUM(amount) AS total
        FROM transactions
        WHERE user_id = ?
          AND MONTH(date) = ?
-         AND YEAR(date)  = ?
-       GROUP BY type`,               
-      [userId, month || new Date().getMonth() + 1, year || new Date().getFullYear()]
+         AND YEAR(date) = ?
+       GROUP BY type`,
+      [userId, selectedMonth, selectedYear]
     );
 
-    // Convert array of rows into a clean object
-    // e.g. [ {type:'income', total:50000}, {type:'expense', total:20000} ]
-    // becomes → { income: 50000, expense: 20000 }
     const summary = { income: 0, expense: 0 };
-    rows.forEach(row => { summary[row.type] = parseFloat(row.total); });
-    summary.savings = summary.income - summary.expense;
-    // At this point savings = income - ALL expenses (including goal contributions)
-    // That is correct — money sent to goals IS money leaving your savings
 
-    // ── QUERY 2 (NEW) ────────────────────────────────────────────────────────
-    // Find how much of this month's expenses specifically went to goals.
-    // We identify goal contributions by their description starting with "Goal:"
-    // e.g. "Goal: Trip to Goa", "Goal: New Laptop"
-    // COALESCE means: if SUM is NULL (no rows found), return 0 instead of NULL
+    rows.forEach(row => {
+      summary[row.type] = Number(row.total);
+    });
+
+    summary.savings = summary.income - summary.expense;
+
     const [[goalRow]] = await db.query(
       `SELECT COALESCE(SUM(amount), 0) AS goal_contributions
        FROM transactions
@@ -237,20 +431,15 @@ router.get('/summary', protect, async (req, res) => {
          AND type = 'expense'
          AND description LIKE 'Goal:%'
          AND MONTH(date) = ?
-         AND YEAR(date)  = ?`,
-      [userId, month || new Date().getMonth() + 1, year || new Date().getFullYear()]
+         AND YEAR(date) = ?`,
+      [userId, selectedMonth, selectedYear]
     );
-    // [[goalRow]] — the double destructure is because db.query returns [rows, fields]
-    // and we only have 1 row here, so we grab it directly
 
-    // ── SEND RESPONSE ────────────────────────────────────────────────────────
-    // Now we send back 4 numbers instead of 3:
-    // income, expense, savings (= income - expense), goal_contributions (subset of expense)
     res.json({
-      income:             summary.income,
-      expense:            summary.expense,
-      savings:            summary.savings,
-      goal_contributions: parseFloat(goalRow.goal_contributions), // ← NEW
+      income: summary.income,
+      expense: summary.expense,
+      savings: summary.savings,
+      goal_contributions: Number(goalRow.goal_contributions)
     });
 
   } catch (error) {
@@ -259,55 +448,90 @@ router.get('/summary', protect, async (req, res) => {
   }
 });
 
-// GET /api/transactions/report?from_date=&to_date=&category_id=
-router.get('/report', protect, async (req, res) => {
+// ─────────────────────────────────────────────
+// ROUTE 5: GET /api/transactions/report
+// Generate date-range report
+// ─────────────────────────────────────────────
+router.get('/report', async (req, res) => {
   try {
     const userId = req.user.id;
     const { from_date, to_date, category_ids } = req.query;
 
-    if (!from_date || !to_date) {
-      return res.status(400).json({ message: 'from_date and to_date are required.' });
+    if (!isValidDate(from_date) || !isValidDate(to_date)) {
+      return res.status(400).json({
+        message: 'Valid from_date and to_date are required.'
+      });
+    }
+
+    if (from_date > to_date) {
+      return res.status(400).json({
+        message: 'from_date cannot be after to_date.'
+      });
     }
 
     let query = `
-      SELECT 
+      SELECT
         t.id, t.type, t.amount, t.description, t.date,
-        c.name AS category_name, c.icon AS category_icon,
+        c.name AS category_name,
+        c.icon AS category_icon,
         a.name AS account_name
       FROM transactions t
       LEFT JOIN categories c ON t.category_id = c.id
       LEFT JOIN accounts a ON t.account_id = a.id
       WHERE t.user_id = ?
-        AND DATE(t.date) >= ? 
-        AND DATE(t.date) <= ?
+        AND t.date >= ?
+        AND t.date <= ?
     `;
+
     const params = [userId, from_date, to_date];
 
-    // category_ids comes as "1,2,3" — split into array
-    if (category_ids) {
-      const idArray = category_ids.split(',').map(id => parseInt(id));
+    if (category_ids !== undefined) {
+      const idArray = category_ids.split(',').map(id => Number(id.trim()));
+
+      if (
+        idArray.length === 0 ||
+        idArray.length > 50 ||
+        idArray.some(id => !Number.isSafeInteger(id) || id <= 0)
+      ) {
+        return res.status(400).json({
+          message: 'Invalid category IDs.'
+        });
+      }
+
       query += ` AND t.category_id IN (${idArray.map(() => '?').join(',')})`;
       params.push(...idArray);
     }
 
-    query += ' ORDER BY t.date DESC';
+    query += ' ORDER BY t.date DESC, t.id DESC LIMIT 1000';
 
     const [transactions] = await db.query(query, params);
 
     const summary = { income: 0, expense: 0, savings: 0 };
+    const categoryMap = {};
+
     transactions.forEach(t => {
-      if (t.type === 'income') summary.income += parseFloat(t.amount);
-      else summary.expense += parseFloat(t.amount);
+      const amount = Number(t.amount);
+
+      if (t.type === 'income') {
+        summary.income += amount;
+      } else {
+        summary.expense += amount;
+      }
+
+      const name = t.category_name || 'Uncategorized';
+
+      if (!categoryMap[name]) {
+        categoryMap[name] = 0;
+      }
+
+      categoryMap[name] += amount;
     });
+
     summary.savings = summary.income - summary.expense;
 
-    const categoryMap = {};
-    transactions.forEach(t => {
-      const name = t.category_name || 'Uncategorized';
-      if (!categoryMap[name]) categoryMap[name] = 0;
-      categoryMap[name] += parseFloat(t.amount);
-    });
-    const categoryData = Object.entries(categoryMap).map(([name, total]) => ({ name, total }));
+    const categoryData = Object.entries(categoryMap).map(
+      ([name, total]) => ({ name, total })
+    );
 
     res.json({ transactions, summary, categoryData });
 
