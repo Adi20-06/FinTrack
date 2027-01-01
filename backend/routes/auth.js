@@ -41,7 +41,7 @@ router.post('/register', async (req, res) => {
     console.log('🎟️ Creating token...');
 const token = jwt.sign(
   { id: result.insertId, email },
-  'myfinanceapp_super_secret_key_2026',
+  process.env.JWT_SECRET,
   { expiresIn: '7d' }
 );
 
@@ -93,7 +93,7 @@ router.post('/login', async (req, res) => {
     // Create a new token for this session
 const token = jwt.sign(
   { id: user.id, email: user.email },
-  'myfinanceapp_super_secret_key_2026',
+  process.env.JWT_SECRET,
   { expiresIn: '7d' }
 );
 
