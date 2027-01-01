@@ -21,9 +21,9 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
   skipSuccessfulRequests: true,
   message: {
-    status: 429,
-    message: 'Too many login attempts. Please wait 15 minutes and try again.'
-  },
+  status: 429,
+  message: 'Too many authentication attempts. Please wait 15 minutes and try again.'
+},
   handler: (req, res, next, options) => {
     console.warn(
       `Rate limit hit on auth route — IP: ${req.ip}`
