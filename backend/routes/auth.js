@@ -104,7 +104,7 @@ const token = jwt.sign(
     });
 
   } catch (error) {
-     console.error('Register error FULL:', error);  // Change this line
+     console.error('Login error:', error);  // Change this line
   res.status(500).json({ message: 'Server error. Please try again.'  });
   }
 });
