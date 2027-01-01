@@ -14,6 +14,33 @@ router.post('/register', async (req, res) => {
     console.log('📩 Register request received');
     
     const { name, email, password } = req.body;
+    if (
+  typeof name !== 'string' ||
+  typeof email !== 'string' ||
+  typeof password !== 'string'
+) {
+  return res.status(400).json({
+    message: 'Invalid input.'
+  });
+}
+
+if (name.trim().length < 2 || name.trim().length > 100) {
+  return res.status(400).json({
+    message: 'Name must be between 2 and 100 characters.'
+  });
+}
+
+if (password.length < 8 || password.length > 72) {
+  return res.status(400).json({
+    message: 'Password must be between 8 and 72 characters.'
+  });
+}
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  return res.status(400).json({
+    message: 'Please enter a valid email address.'
+  });
+}
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'All fields are required.' });
