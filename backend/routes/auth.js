@@ -134,9 +134,11 @@ const token = jwt.sign(
     });
 
   } catch (error) {
-     console.error('Login error:', error);  // Change this line
-  res.status(500).json({ message: 'Server error. Please try again.'  });
-  }
+  console.error('Login error:', error);
+  res.status(500).json({
+    message: 'Server error. Please try again.'
+  });
+}
 });
 
 module.exports = router;
