@@ -315,7 +315,7 @@ FinTrack is deployed using cloud hosting services for the frontend, backend, and
 
 **Frontend:** [Add your Vercel deployment URL here]
 
-**Backend API:** https://fintrack-1-k61x.onrender.com
+**Backend API:** https://fintrack-43fs.onrender.com
 
 ### ☁️ Deployment Architecture
 
