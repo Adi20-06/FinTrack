@@ -108,6 +108,18 @@ if (
   });
 }
 
+// Verify that the account belongs to the logged-in user
+const [accounts] = await db.query(
+  'SELECT id FROM accounts WHERE id = ? AND user_id = ?',
+  [accountId, userId]
+);
+
+if (accounts.length === 0) {
+  return res.status(403).json({
+    message: 'You are not authorized to use this account.'
+  });
+}
+
     // Insert the transaction
     const [result] = await db.query(
       `INSERT INTO transactions 
