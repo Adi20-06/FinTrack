@@ -203,9 +203,9 @@ router.post('/', async (req, res) => {
       }
 
       const [categories] = await db.query(
-        'SELECT id FROM categories WHERE id = ?',
-        [categoryId]
-      );
+  'SELECT id FROM categories WHERE id = ? AND type = ?',
+  [categoryId, type]
+);
 
       if (categories.length === 0) {
         return res.status(400).json({ message: 'Category not found.' });
